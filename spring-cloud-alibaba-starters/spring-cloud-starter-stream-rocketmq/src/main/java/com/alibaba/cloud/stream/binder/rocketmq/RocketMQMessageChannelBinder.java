@@ -140,7 +140,10 @@ public class RocketMQMessageChannelBinder extends
 		if (extendedConsumerProperties.getMaxAttempts() > 1) {
 			inboundChannelAdapter
 					.setRetryTemplate(buildRetryTemplate(extendedConsumerProperties));
-			inboundChannelAdapter.setRecoveryCallback(errorInfrastructure.getRecoverer());
+			inboundChannelAdapter.setRecoveryCallback((context, throwable) -> {
+				errorInfrastructure.getRecoverer().recover(context, throwable);
+				return null;
+			});
 		}
 		else {
 			inboundChannelAdapter.setErrorChannel(errorInfrastructure.getErrorChannel());
